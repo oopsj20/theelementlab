@@ -134,6 +134,40 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.22;letter-spacing:-.03em;font-
 .tag{display:inline-block;margin-top:18px;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);align-self:flex-start;transition:border-color .35s}
 .card:hover .tag{border-color:#3a4256;color:#cfd3dc}
 
+/* notice board */
+.board{margin-top:56px}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap;margin-bottom:16px}
+.board-head h3{font-size:clamp(22px,2.4vw,28px);font-weight:800;letter-spacing:-.02em}
+.board-head span{font-size:14px;color:var(--muted)}
+.board-list{border-top:2px solid var(--ink);list-style:none}
+.board-list li{border-bottom:1px solid var(--line)}
+.board-row{width:100%;display:grid;grid-template-columns:56px 90px 1fr 110px 28px;align-items:center;gap:12px;padding:18px 8px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.board-row:hover{background:rgba(255,255,255,.6)}
+.board-row .no{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+.board-row .month{font-size:13px;color:var(--muted)}
+.board-row .title{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px;min-width:0}
+.board-row .title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.board-row .lab{flex:none;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.board-row .state{justify-self:start;font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px;background:var(--line);color:var(--muted)}
+.board-row .state.open{background:var(--orange);color:#fff}
+.board-row .state.live{background:var(--teal);color:#fff}
+.board-row .chev{font-size:14px;color:var(--muted);transition:transform .25s}
+.board-list li.open .chev{transform:rotate(180deg)}
+.board-list li.closed .title b{color:var(--muted)}
+.board-body{display:none;padding:4px 8px 22px 158px;font-size:15px;color:var(--muted);line-height:1.8}
+.board-list li.open .board-body{display:block}
+.board-body a{display:inline-block;margin-top:10px;font-weight:700;color:var(--ink)}
+.board-body a:hover{color:var(--orange)}
+@media (max-width:640px){
+  .board-row{grid-template-columns:1fr auto;gap:6px 10px;padding:16px 4px}
+  .board-row .no,.board-row .chev{display:none}
+  .board-row .month{grid-column:1;grid-row:1}
+  .board-row .state{grid-column:2;grid-row:1;justify-self:end}
+  .board-row .title{grid-column:1/-1;grid-row:2;flex-wrap:wrap}
+  .board-row .title b{white-space:normal}
+  .board-body{padding:0 4px 18px}
+}
+
 /* instructors */
 .quality{margin-top:20px;display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;background:var(--ink);color:#fff;border-radius:28px;padding:56px;position:relative;overflow:hidden}
 .quality::before{content:"";position:absolute;width:500px;height:500px;right:-150px;top:-200px;border-radius:50%;background:radial-gradient(circle,rgba(246,183,60,.22),transparent 65%)}
@@ -293,6 +327,7 @@ button.badge:hover{background:#fff;border-color:var(--orange)}
     </a>
     <nav class="menu" id="menu">
       <a href="#programs">교육 프로그램</a>
+      <a href="#board">공지</a>
       <a href="#vision">비전</a>
       <a href="#film">영상</a>
       <a href="#impact">임팩트</a>
@@ -353,6 +388,14 @@ button.badge:hover{background:#fff;border-color:var(--orange)}
       <p class="reveal d2">아이부터 리더, 전문가까지. 모든 프로그램은 이론이 아닌 ‘직접 해보는 실험’으로 설계되어 배움이 삶의 변화로 이어집니다.</p>
     </div>
     <div class="grid" id="programGrid"></div>
+
+    <div class="board reveal" id="board">
+      <div class="board-head">
+        <h3>프로그램 공지</h3>
+        <span>모집 중인 프로그램과 지난 공고를 확인하세요</span>
+      </div>
+      <ul class="board-list" id="boardList"></ul>
+    </div>
 
     <div class="quality reveal">
       <div class="q-text">
@@ -596,10 +639,10 @@ form.onsubmit=async e=>{
 
 // 공지 팝업 — state: 'open'(모집 중) / 'live'(진행 중) / 'closed'(모집 마감)
 const notices=[
-  {sym:'Ai',c:'#3cc4b4',month:'10월',state:'closed',title:'생성형 AI 실무 부트캠프',desc:'데이터 & AI 랩 · 6주 · 하이브리드. 코딩 없이 업무에 바로 쓰는 AI 활용법.'},
-  {sym:'Ld',c:'#f2894a',month:'11월',state:'live',title:'리더십 리부트: 팀을 움직이는 대화',desc:'리더십 랩 · 8주 · 오프라인. 공감과 책임으로 신뢰를 만드는 대화 설계.'},
-  {sym:'Al',c:'#0a1020',month:'12월',state:'open',title:'알레테이아 (Aletheia)',desc:'‘숨겨진 것을 드러내다’라는 뜻처럼, 나의 본질과 진짜 가능성을 발견하는 12월 특별 프로그램.'},
-  {sym:'Sc',c:'#6e60e6',month:'12월',state:'open',title:'겨울방학 사이언스 캠프',desc:'사이언스 랩 · 어린이·청소년 대상 · 주말반. 놀이처럼 즐기는 체험형 과학 실험.'},
+  {sym:'Ai',c:'#3cc4b4',month:'10월',state:'closed',title:'생성형 AI 실무 부트캠프',lab:'데이터 & AI 랩',desc:'데이터 & AI 랩 · 6주 · 하이브리드. 코딩 없이 업무에 바로 쓰는 AI 활용법.'},
+  {sym:'Ld',c:'#f2894a',month:'11월',state:'live',title:'리더십 리부트: 팀을 움직이는 대화',lab:'리더십 랩',desc:'리더십 랩 · 8주 · 오프라인. 공감과 책임으로 신뢰를 만드는 대화 설계.'},
+  {sym:'Al',c:'#0a1020',month:'12월',state:'open',title:'알레테이아 (Aletheia)',lab:'특별 프로그램',desc:'‘숨겨진 것을 드러내다’라는 뜻처럼, 나의 본질과 진짜 가능성을 발견하는 12월 특별 프로그램.'},
+  {sym:'Sc',c:'#6e60e6',month:'12월',state:'open',title:'겨울방학 사이언스 캠프',lab:'사이언스 랩',desc:'사이언스 랩 · 어린이·청소년 대상 · 주말반. 놀이처럼 즐기는 체험형 과학 실험.'},
 ];
 const stateLabel={open:'모집 중',live:'진행 중',closed:'모집 마감'};
 document.getElementById('noticeList').innerHTML=notices.map(n=>`
@@ -610,6 +653,23 @@ document.getElementById('noticeList').innerHTML=notices.map(n=>`
       <h4>${n.title}</h4><p>${n.desc}</p>
     </div>
   </div>`).join('');
+// 같은 목록을 교육 프로그램 섹션의 공지 게시판에도 표시 (최신 공고가 위로)
+const boardList=document.getElementById('boardList');
+boardList.innerHTML=notices.map((n,i)=>({...n,no:i+1})).reverse().map(n=>`
+  <li class="${n.state}">
+    <button class="board-row" type="button" aria-expanded="false">
+      <span class="no">${n.no}</span>
+      <span class="month">${n.month}</span>
+      <span class="title"><b>${n.title}</b>${n.lab?`<span class="lab">${n.lab}</span>`:''}</span>
+      <span class="state ${n.state}">${stateLabel[n.state]}</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="board-body">${n.desc}${n.state==='closed'?'':'<br><a href="#contact">신청·문의하기 →</a>'}</div>
+  </li>`).join('');
+boardList.querySelectorAll('.board-row').forEach(btn=>btn.onclick=()=>{
+  const li=btn.parentElement, open=li.classList.toggle('open');
+  btn.setAttribute('aria-expanded',open);
+});
 const notice=document.getElementById('notice');
 const HIDE_KEY='noticeHideUntil';
 const openNotice=()=>notice.classList.add('open');
