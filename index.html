@@ -141,7 +141,7 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.22;letter-spacing:-.03em;font-
 .board-head span{font-size:14px;color:var(--muted)}
 .board-list{border-top:2px solid var(--ink);list-style:none}
 .board-list li{border-bottom:1px solid var(--line)}
-.board-row{width:100%;display:grid;grid-template-columns:56px 90px 1fr 110px 28px;align-items:center;gap:12px;padding:18px 8px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
+.board-row{width:100%;display:grid;grid-template-columns:56px 100px 1fr 110px 28px;align-items:center;gap:12px;padding:18px 8px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .2s}
 .board-row:hover{background:rgba(255,255,255,.6)}
 .board-row .no{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
 .board-row .month{font-size:13px;color:var(--muted)}
@@ -153,8 +153,8 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.22;letter-spacing:-.03em;font-
 .board-row .state.live{background:var(--teal);color:#fff}
 .board-row .chev{font-size:14px;color:var(--muted);transition:transform .25s}
 .board-list li.open .chev{transform:rotate(180deg)}
-.board-list li.closed .title b{color:var(--muted)}
-.board-body{display:none;padding:4px 8px 22px 158px;font-size:15px;color:var(--muted);line-height:1.8}
+.board-list li.done .title b{color:var(--muted)}
+.board-body{display:none;padding:4px 8px 22px 168px;font-size:15px;color:var(--muted);line-height:1.8}
 .board-list li.open .board-body{display:block}
 .board-body a{display:inline-block;margin-top:10px;font-weight:700;color:var(--ink)}
 .board-body a:hover{color:var(--orange)}
@@ -279,6 +279,8 @@ button.badge:hover{background:#fff;border-color:var(--orange)}
 .np h4{font-size:16px;font-weight:700;margin:4px 0 2px}
 .np p{font-size:13px;color:var(--muted);line-height:1.55}
 .np.featured{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,137,74,.12)}
+.np-all{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:8px}
+.np-all:hover{color:var(--orange)}
 .notice-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 20px 20px;flex-wrap:wrap}
 .notice-foot label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--muted);cursor:pointer}
 .notice-foot .btn{padding:12px 20px}
@@ -342,7 +344,7 @@ button.badge:hover{background:#fff;border-color:var(--orange)}
 <!-- HERO -->
 <div class="hero">
   <div class="wrap">
-    <button class="badge reveal" id="noticeOpen" type="button">신규 프로그램 모집 중 · 일정 보기 →</button>
+    <button class="badge reveal" id="noticeOpen" type="button">12월 알레테이아 모집 중 · 자세히 보기 →</button>
     <h1 class="reveal d1">한 사람의 변화가<br><span class="grad-text">세상</span>을 바꿉니다</h1>
     <p class="lead reveal d2">더엘리먼트랩은 리더십부터 AI, 크리에이티브, 웰빙, 지속가능성까지 — 서로 다른 사람들이 만나 새로운 가능성으로 결합하는 배움의 실험실입니다.</p>
     <div class="hero-cta reveal d3">
@@ -541,8 +543,8 @@ button.badge:hover{background:#fff;border-color:var(--orange)}
     <div class="notice-head">
       <button class="notice-x" id="noticeClose" type="button" aria-label="닫기">✕</button>
       <div class="eyebrow">— NOTICE</div>
-      <h3 id="noticeTitle">10–12월 신규 프로그램</h3>
-      <p>블라인드 테스트로 선발한 강사진과 함께하는 이번 시즌 실험들</p>
+      <h3 id="noticeTitle">모집 중인 프로그램</h3>
+      <p>블라인드 테스트로 선발한 강사진과 함께하는 새로운 실험</p>
     </div>
     <div class="notice-list" id="noticeList"></div>
     <div class="notice-foot">
@@ -637,22 +639,32 @@ form.onsubmit=async e=>{
   sendBtn.disabled=false;sendBtn.textContent='문의 보내기 →';
 };
 
-// 공지 팝업 — state: 'open'(모집 중) / 'live'(진행 중) / 'closed'(모집 마감)
+// 프로그램 공지 — state: 'open'(모집 중) / 'live'(진행 중) / 'done'(진행 완료)
+// 게시판에는 전부, 공지 팝업에는 모집 중·진행 중인 것만 보입니다. 위에서부터 오래된 순으로 적으세요.
+const labInfo={
+  Ld:{c:'#f2894a',lab:'리더십 랩',desc:'사람을 움직이는 힘, 공감과 책임의 리더십을 설계합니다.',meta:'8주 · 오프라인'},
+  Ai:{c:'#3cc4b4',lab:'데이터 & AI 랩',desc:'코딩 경험 없이 시작하는 데이터 리터러시와 생성형 AI 실무.',meta:'6주 · 하이브리드'},
+  Cr:{c:'#f6b73c',lab:'크리에이티브 랩',desc:'디자인 씽킹으로 아이디어를 현실의 프로젝트로 만듭니다.',meta:'10주 · 오프라인'},
+  Sc:{c:'#6e60e6',lab:'사이언스 랩',desc:'호기심을 키우는 체험형 과학·융합 교육, 어린이와 청소년 대상.',meta:'12주 · 주말반'},
+  Wb:{c:'#3cc4b4',lab:'웰빙 랩',desc:'마인드풀니스와 회복탄력성으로 지속 가능한 나를 만듭니다.',meta:'4주 · 온라인'},
+  Ec:{c:'#0a1020',lab:'지속가능성 랩',desc:'기후와 공동체 문제를 해결하는 소셜 임팩트 프로젝트.',meta:'8주 · 프로젝트형'},
+};
+const labRun=(sym,period,state)=>{const l=labInfo[sym];return {sym,c:l.c,month:period,state,title:`${l.lab} ${period.replace('2026 ','')}`,lab:l.meta,desc:`${l.desc} (${l.meta})`}};
 const notices=[
-  {sym:'Ai',c:'#3cc4b4',month:'10월',state:'closed',title:'생성형 AI 실무 부트캠프',lab:'데이터 & AI 랩',desc:'데이터 & AI 랩 · 6주 · 하이브리드. 코딩 없이 업무에 바로 쓰는 AI 활용법.'},
-  {sym:'Ld',c:'#f2894a',month:'11월',state:'live',title:'리더십 리부트: 팀을 움직이는 대화',lab:'리더십 랩',desc:'리더십 랩 · 8주 · 오프라인. 공감과 책임으로 신뢰를 만드는 대화 설계.'},
-  {sym:'Al',c:'#0a1020',month:'12월',state:'open',title:'알레테이아 (Aletheia)',lab:'특별 프로그램',desc:'‘숨겨진 것을 드러내다’라는 뜻처럼, 나의 본질과 진짜 가능성을 발견하는 12월 특별 프로그램.'},
-  {sym:'Sc',c:'#6e60e6',month:'12월',state:'open',title:'겨울방학 사이언스 캠프',lab:'사이언스 랩',desc:'사이언스 랩 · 어린이·청소년 대상 · 주말반. 놀이처럼 즐기는 체험형 과학 실험.'},
+  ...['Ld','Ai','Cr','Sc','Wb','Ec'].map(s=>labRun(s,'2026 상반기','done')),
+  ...['Ld','Ai','Cr','Sc','Wb','Ec'].map(s=>labRun(s,'2026 하반기','done')),
+  {sym:'Al',c:'#0a1020',month:'2026 12월',state:'open',title:'알레테이아 (Aletheia)',lab:'특별 프로그램',desc:'‘숨겨진 것을 드러내다’라는 뜻처럼, 나의 본질과 진짜 가능성을 발견하는 12월 특별 프로그램.'},
 ];
-const stateLabel={open:'모집 중',live:'진행 중',closed:'모집 마감'};
-document.getElementById('noticeList').innerHTML=notices.map(n=>`
-  <div class="np${n.featured?' featured':''}">
+const stateLabel={open:'모집 중',live:'진행 중',done:'진행 완료'};
+const current=notices.filter(n=>n.state!=='done');
+document.getElementById('noticeList').innerHTML=current.map(n=>`
+  <div class="np">
     <div class="sym" style="--c:${n.c}">${n.sym}</div>
     <div class="body">
       <div class="top"><span class="month">${n.month}</span><span class="state ${n.state}">${stateLabel[n.state]}</span></div>
       <h4>${n.title}</h4><p>${n.desc}</p>
     </div>
-  </div>`).join('');
+  </div>`).join('')+`<a href="#board" class="np-all" id="noticeAll">지난 프로그램 ${notices.length-current.length}개 · 전체 공지 보기 →</a>`;
 // 같은 목록을 교육 프로그램 섹션의 공지 게시판에도 표시 (최신 공고가 위로)
 const boardList=document.getElementById('boardList');
 boardList.innerHTML=notices.map((n,i)=>({...n,no:i+1})).reverse().map(n=>`
@@ -664,7 +676,7 @@ boardList.innerHTML=notices.map((n,i)=>({...n,no:i+1})).reverse().map(n=>`
       <span class="state ${n.state}">${stateLabel[n.state]}</span>
       <span class="chev">▾</span>
     </button>
-    <div class="board-body">${n.desc}${n.state==='closed'?'':'<br><a href="#contact">신청·문의하기 →</a>'}</div>
+    <div class="board-body">${n.desc}${n.state==='done'?'':'<br><a href="#contact">신청·문의하기 →</a>'}</div>
   </li>`).join('');
 boardList.querySelectorAll('.board-row').forEach(btn=>btn.onclick=()=>{
   const li=btn.parentElement, open=li.classList.toggle('open');
@@ -683,6 +695,7 @@ const closeNotice=()=>{
 document.getElementById('noticeOpen').onclick=openNotice;
 document.getElementById('noticeClose').onclick=closeNotice;
 document.getElementById('noticeApply').onclick=closeNotice;
+document.getElementById('noticeAll').onclick=closeNotice;
 notice.addEventListener('click',e=>{if(e.target===notice)closeNotice()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&notice.classList.contains('open'))closeNotice()});
 let hideUntil=0;try{hideUntil=+localStorage.getItem(HIDE_KEY)||0}catch(e){}
