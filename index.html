@@ -219,6 +219,36 @@ form small{font-size:12px;color:var(--muted);text-align:center}
 footer{border-top:1px solid var(--line);padding:36px 0}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 
+/* notice popup */
+button.badge{cursor:pointer;color:var(--ink);transition:background .2s,border-color .2s}
+button.badge:hover{background:#fff;border-color:var(--orange)}
+.notice{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,32,.55);backdrop-filter:blur(4px)}
+.notice.open{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}}
+.notice-box{width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border-radius:26px;box-shadow:0 30px 80px rgba(10,16,32,.35);animation:rise .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{transform:translateY(24px)}}
+.notice-head{background:var(--ink);color:#fff;padding:28px 28px 24px;position:relative;overflow:hidden}
+.notice-head::after{content:"";position:absolute;width:320px;height:320px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(246,183,60,.35),transparent 65%)}
+.notice-head .eyebrow{color:var(--yellow);margin-bottom:10px}
+.notice-head h3{font-size:24px;font-weight:800;letter-spacing:-.02em;position:relative}
+.notice-head p{color:#aab0be;font-size:14px;margin-top:6px;position:relative}
+.notice-x{position:absolute;top:16px;right:16px;z-index:1;width:36px;height:36px;border-radius:50%;border:1px solid #3a4256;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.notice-list{padding:18px 20px;display:grid;gap:10px}
+.np{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.np .sym{flex:none;width:52px;height:58px;border-radius:8px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:24px}
+.np .body{flex:1;min-width:0}
+.np .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.np .month{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.np .state{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--line);color:var(--muted)}
+.np .state.open{background:var(--orange);color:#fff}
+.np .state.live{background:var(--teal);color:#fff}
+.np h4{font-size:16px;font-weight:700;margin:4px 0 2px}
+.np p{font-size:13px;color:var(--muted);line-height:1.55}
+.np.featured{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,137,74,.12)}
+.notice-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 20px 20px;flex-wrap:wrap}
+.notice-foot label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--muted);cursor:pointer}
+.notice-foot .btn{padding:12px 20px}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
@@ -277,7 +307,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
 <!-- HERO -->
 <div class="hero">
   <div class="wrap">
-    <div class="badge reveal">2026 신규 프로그램 모집 중</div>
+    <button class="badge reveal" id="noticeOpen" type="button">신규 프로그램 모집 중 · 일정 보기 →</button>
     <h1 class="reveal d1">한 사람의 변화가<br><span class="grad-text">세상</span>을 바꿉니다</h1>
     <p class="lead reveal d2">더엘리먼트랩은 리더십부터 AI, 크리에이티브, 웰빙, 지속가능성까지 — 서로 다른 사람들이 만나 새로운 가능성으로 결합하는 배움의 실험실입니다.</p>
     <div class="hero-cta reveal d3">
@@ -462,6 +492,23 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:2
   </div>
 </footer>
 
+<!-- 공지 팝업 (프로그램 목록은 아래 스크립트의 notices 배열에서 수정) -->
+<div class="notice" id="notice" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="notice-box">
+    <div class="notice-head">
+      <button class="notice-x" id="noticeClose" type="button" aria-label="닫기">✕</button>
+      <div class="eyebrow">— NOTICE</div>
+      <h3 id="noticeTitle">10–12월 신규 프로그램</h3>
+      <p>블라인드 테스트로 선발한 강사진과 함께하는 이번 시즌 실험들</p>
+    </div>
+    <div class="notice-list" id="noticeList"></div>
+    <div class="notice-foot">
+      <label><input type="checkbox" id="noticeToday"> 오늘 하루 보지 않기</label>
+      <a href="#contact" class="btn btn-dark" id="noticeApply">신청·문의하기 →</a>
+    </div>
+  </div>
+</div>
+
 <script>
 // 프로그램 카드
 const programs=[
@@ -546,6 +593,40 @@ form.onsubmit=async e=>{
   }
   sendBtn.disabled=false;sendBtn.textContent='문의 보내기 →';
 };
+
+// 공지 팝업 — state: 'open'(모집 중) / 'live'(진행 중) / 'closed'(모집 마감)
+const notices=[
+  {sym:'Ai',c:'#3cc4b4',month:'10월',state:'closed',title:'생성형 AI 실무 부트캠프',desc:'데이터 & AI 랩 · 6주 · 하이브리드. 코딩 없이 업무에 바로 쓰는 AI 활용법.'},
+  {sym:'Ld',c:'#f2894a',month:'11월',state:'live',title:'리더십 리부트: 팀을 움직이는 대화',desc:'리더십 랩 · 8주 · 오프라인. 공감과 책임으로 신뢰를 만드는 대화 설계.'},
+  {sym:'Al',c:'#0a1020',month:'12월',state:'open',title:'알레테이아 (Aletheia)',desc:'‘숨겨진 것을 드러내다’라는 뜻처럼, 나의 본질과 진짜 가능성을 발견하는 12월 특별 프로그램.',featured:true},
+  {sym:'Sc',c:'#6e60e6',month:'12월',state:'open',title:'겨울방학 사이언스 캠프',desc:'사이언스 랩 · 어린이·청소년 대상 · 주말반. 놀이처럼 즐기는 체험형 과학 실험.'},
+];
+const stateLabel={open:'모집 중',live:'진행 중',closed:'모집 마감'};
+document.getElementById('noticeList').innerHTML=notices.map(n=>`
+  <div class="np${n.featured?' featured':''}">
+    <div class="sym" style="--c:${n.c}">${n.sym}</div>
+    <div class="body">
+      <div class="top"><span class="month">${n.month}</span><span class="state ${n.state}">${stateLabel[n.state]}</span></div>
+      <h4>${n.title}</h4><p>${n.desc}</p>
+    </div>
+  </div>`).join('');
+const notice=document.getElementById('notice');
+const HIDE_KEY='noticeHideUntil';
+const openNotice=()=>notice.classList.add('open');
+const closeNotice=()=>{
+  notice.classList.remove('open');
+  if(document.getElementById('noticeToday').checked){
+    const t=new Date();t.setHours(24,0,0,0);
+    try{localStorage.setItem(HIDE_KEY,t.getTime())}catch(e){}
+  }
+};
+document.getElementById('noticeOpen').onclick=openNotice;
+document.getElementById('noticeClose').onclick=closeNotice;
+document.getElementById('noticeApply').onclick=closeNotice;
+notice.addEventListener('click',e=>{if(e.target===notice)closeNotice()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&notice.classList.contains('open'))closeNotice()});
+let hideUntil=0;try{hideUntil=+localStorage.getItem(HIDE_KEY)||0}catch(e){}
+if(Date.now()>hideUntil)setTimeout(openNotice,800);
 </script>
 </body>
 </html>
